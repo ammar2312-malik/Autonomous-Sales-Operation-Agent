@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ convo.customer_name }}{% endblock %}
+{% block content %}
+
+<a href="{% url 'customers:list' %}" class="text-sm text-muted hover:underline">← All Customers</a>
+
+<!-- CRM Profile Card -->
+<div class="surface rounded-2xl p-6 mt-4 mb-5">
+  <div class="flex items-start gap-4 flex-wrap">
+    <div class="w-14 h-14 rounded-full flex items-center justify-center text-lg font-semibold font-display shrink-0" style="background:var(--accent-soft);color:var(--accent)">
+      {{ convo.customer_name|slice:":1"|upper }}
+    </div>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-3 flex-wrap">
+        <h1 class="font-display text-xl font-semibold">{{ convo.customer_name }}</h1>
+        <span class="chip" style="background:{% if convo.lead_status == 'hot' %}rgba(224,64,92,.12){% elif convo.lead_status == 'warm' %}rgba(242,169,59,.12){% elif convo.lead_status == 'cold' %}rgba(91,79,224,.1){% else %}var(--surface-2){% endif %};color:{% if convo.lead_status == 'hot' %}var(--danger){% elif convo.lead_status == 'warm' %}var(--warning){% elif convo.lead_status == 'cold' %}var(--accent-2){% else %}var(--text-muted){% endif %}">
+          {% if convo.lead_status == 'hot' %}🔥{% elif convo.lead_status == 'warm' %}☀️{% elif convo.lead_status == 'cold' %}❄️{% endif %} {{ convo.get_lead_status_display }}
+        </span>
+      </div>
+      <p class="text-sm text-muted">{{ convo.customer_email }}</p>
+      {% if convo.company_name %}<p class="text-sm text-muted">{{ convo.company_name }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+    <div class="surface-2 rounded-xl p-3 text-center">
+      <p class="text-xs text-muted">Emails</p>
+      <p class="font-display text-2xl font-semibold mt-1">{{ convo.message_count }}</p>
+    </div>
+    <div class="surface-2 rounded-xl p-3 text-center">
+      <p class="text-xs text-muted">Meetings</p>
+      <p class="font-display text-2xl font-semibold mt-1">{{ convo.meetings_count }}</p>
+    </div>
+    <div class="surface-2 rounded-xl p-3 text-center">
+      <p class="text-xs text-muted">Knowledge Questions</p>
+      <p class="font-display text-2xl font-semibold mt-1">{{ convo.knowledge_questions }}</p>
+    </div>
+    <div class="surface-2 rounded-xl p-3 text-center">
+      <p class="text-xs text-muted">Last Interaction</p>
+      <p class="text-sm font-semibold mt-1">{{ convo.updated_at|date:"d M Y" }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Conversation Thread -->
+<div class="surface rounded-2xl p-6">
+  <h2 class="font-display font-semibold mb-5">Conversation</h2>
+  <div class="space-y-4">
+    {% for m in thread %}
+    <div class="flex {% if m.direction == 'out' %}flex-row-reverse{% endif %} gap-3">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0" style="background:{% if m.direction == 'out' %}var(--accent-soft){% else %}var(--surface-2){% endif %};color:{% if m.direction == 'out' %}var(--accent){% else %}var(--text-muted){% endif %}">
+        {% if m.direction == 'out' %}AI{% else %}{{ convo.customer_name|slice:":1"|upper }}{% endif %}
+      </div>
+      <div class="max-w-lg rounded-2xl px-4 py-3 {% if m.direction == 'out' %}rounded-tr-sm{% else %}rounded-tl-sm{% endif %}" style="background:{% if m.direction == 'out' %}var(--accent-soft){% else %}var(--surface-2){% endif %}">
+        {% if m.subject %}<p class="text-xs font-semibold mb-1">{{ m.subject }}</p>{% endif %}
+        <p class="text-sm leading-relaxed whitespace-pre-line">{{ m.body|truncatechars:600 }}</p>
+        <p class="text-[10px] text-muted font-mono mt-2">{{ m.timestamp|date:"d M, H:i" }}</p>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-sm text-muted">No messages recorded yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

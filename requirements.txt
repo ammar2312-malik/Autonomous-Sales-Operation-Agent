@@ -1,0 +1,30 @@
+# --- Web UI ---
+Django>=5.0,<6.1
+python-dotenv
+pytz
+
+# --- Microsoft Graph auth ---
+msal
+requests
+
+# --- AI Agent (Mistral, LangChain, RAG) ---
+langchain
+langchain-mistralai
+langgraph
+mistralai
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+faiss-cpu
+sentence-transformers
+pypdf
+tiktoken
+
+# --- PDF generation (demo company knowledge base) ---
+reportlab
+
+# --- Optional: Google Calendar (present in agent_core/config.py, unused by default) ---
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
